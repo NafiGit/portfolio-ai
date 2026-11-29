@@ -68,21 +68,41 @@
     section{margin-top:2.6rem}
   }
 </style>
-<!-- GA4 (portfolio events carry site_name=nahfid_portfolio) -->
+<!-- GA4 (portfolio events carry site_name=nahfid_portfolio, entry_source and funnel_step) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-KEHDPCNV2D"></script>
 <script>
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}
+(function(){
+  var es='', ft={};
+  try{ ft=JSON.parse(sessionStorage.getItem('nn_first_touch')||'null')||null; }catch(e){ ft=null; }
+  if(!ft){
+    var q=new URLSearchParams(location.search), ref='';
+    try{ var r=document.referrer?new URL(document.referrer):null; if(r&&r.hostname!==location.hostname) ref=r.hostname.replace(/^www\./,''); }catch(e){}
+    ft={utm_source:(q.get('utm_source')||'').slice(0,60),utm_medium:(q.get('utm_medium')||'').slice(0,60),utm_campaign:(q.get('utm_campaign')||'').slice(0,80),referrer:ref};
+    try{ sessionStorage.setItem('nn_first_touch',JSON.stringify(ft)); }catch(e){}
+  }
+  es=ft.utm_source?(ft.utm_source+(ft.utm_medium?' / '+ft.utm_medium:'')):(ft.referrer?ft.referrer+' / referral':'(direct)');
+  window.nnFirstTouch={entry_source:es,entry_utm_source:ft.utm_source||'(none)',entry_utm_medium:ft.utm_medium||'(none)',entry_utm_campaign:ft.utm_campaign||'(none)',entry_referrer:ft.referrer||'(direct)'};
+})();
 gtag('js',new Date());
-gtag('set',{site_name:'nahfid_portfolio'});
-gtag('config','G-KEHDPCNV2D',{site_name:'nahfid_portfolio',page_type:document.documentElement.getAttribute('data-page')||'home'});
-window.nnTrack=function(name,params){
-  try{
-    var p={site_name:'nahfid_portfolio',transport_type:'beacon'};
-    if(params){for(var k in params){if(params[k]!==undefined&&params[k]!==null)p[k]=params[k];}}
-    gtag('event',name,p);
-  }catch(e){}
-};
+gtag('set',Object.assign({site_name:'nahfid_portfolio'},window.nnFirstTouch));
+gtag('config','G-KEHDPCNV2D',Object.assign({site_name:'nahfid_portfolio',page_type:document.documentElement.getAttribute('data-page')||'home',funnel_step:1},window.nnFirstTouch));
+(function(){
+  var STEP={engaged_visit:2,project_click:3,paper_click:3,bragsheet_view:3,resume_download:3,cta_click:4,chat_open:4,chat_message_sent:5,email_click:5,generate_lead:5};
+  window.nnTrack=function(name,params){
+    try{
+      var p=Object.assign({site_name:'nahfid_portfolio',transport_type:'beacon'},window.nnFirstTouch||{});
+      if(STEP[name]) p.funnel_step=STEP[name];
+      if(name==='cta_click'&&params&&params.cta!=='book_call') delete p.funnel_step;
+      if(params){for(var k in params){if(params[k]!==undefined&&params[k]!==null)p[k]=params[k];}}
+      gtag('event',name,p);
+      if(name==='cta_click'&&p.cta==='book_call') window.nnTrack('generate_lead',{lead_source:'portfolio',method:'calendly',position:p.position});
+      else if(name==='email_click') window.nnTrack('generate_lead',{lead_source:'portfolio',method:'email',position:p.position});
+      else if(name==='chat_message_sent'&&p.message_count===1) window.nnTrack('generate_lead',{lead_source:'portfolio',method:'chat'});
+    }catch(e){}
+  };
+})();
 </script>
 </head>
 <body>
@@ -226,19 +246,20 @@ window.nnTrack=function(name,params){
     }); },{threshold:.3});
     secs.forEach(function(s){ io.observe(s); });
   }
+  var engagedSent=false, engaged=function(how){ if(engagedSent) return; engagedSent=true; T('engaged_visit',{engaged_by:how}); };
   // scroll depth
   var marks=[25,50,75,90], hit={};
   var onScroll=function(){
     var h=document.documentElement, max=h.scrollHeight-h.clientHeight; if(max<=0) return;
     var pct=Math.round((h.scrollTop||document.body.scrollTop)/max*100);
-    marks.forEach(function(m){ if(pct>=m&&!hit[m]){ hit[m]=1; T('scroll_depth',{percent_scrolled:m}); } });
+    marks.forEach(function(m){ if(pct>=m&&!hit[m]){ hit[m]=1; T('scroll_depth',{percent_scrolled:m}); } }); if(pct>=50) engaged('scroll_50');
   };
   window.addEventListener('scroll',onScroll,{passive:true});
   // visible time on page
   var vis=0, pings=[30,60,180], sent={};
   setInterval(function(){
     if(document.visibilityState!=='visible') return; vis++;
-    pings.forEach(function(s){ if(vis>=s&&!sent[s]){ sent[s]=1; T('time_on_page',{seconds:s}); } });
+    pings.forEach(function(s){ if(vis>=s&&!sent[s]){ sent[s]=1; T('time_on_page',{seconds:s}); } }); if(vis>=30) engaged('time_30s');
   },1000);
 })();
 </script>

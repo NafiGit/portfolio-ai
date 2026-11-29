@@ -24,5 +24,10 @@
       "source": "/bragsheet",
       "destination": "/bragsheet.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/chat.js": {
+      "maxDuration": 60
+    }
+  }
 }

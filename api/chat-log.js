@@ -50,6 +50,10 @@ export default async function handler(req, res) {
     ['UTM', utm || '(none)'],
     ['Location', where],
     ['Device', String(meta.device || 'unknown').slice(0, 20)],
+    ['Tools used', [...new Set(msgs.filter((m) => m.role === 'system' && m.content.startsWith('(tools: ')).flatMap((m) => m.content.slice(8, -1).split(', ')))].join(', ') || '(none)'],
+    ['Booking card shown', msgs.some((m) => m.role === 'system' && m.content.startsWith('(booking card shown')) ? 'yes' : 'no'],
+    ['Booking clicked', msgs.some((m) => m.role === 'system' && m.content.startsWith('(visitor clicked Book')) ? 'YES' : 'no'],
+    ['Booked on Calendly', msgs.some((m) => m.role === 'system' && m.content.startsWith('(visitor BOOKED')) ? 'YES' : 'not seen'],
     ['Session', sid],
   ];
   const label = { user: 'Visitor', assistant: 'AI', system: 'Note' };
@@ -62,7 +66,7 @@ export default async function handler(req, res) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'User-Agent': 'nahfid-portfolio-chat' },
-      body: JSON.stringify({ from: 'Portfolio chat <chat@updates.blogllm.com>', to: [to], subject: `Chat transcript (${userCount} msg): "${first.slice(0, 50)}${first.length > 50 ? '...' : ''}"`, text, html }),
+      body: JSON.stringify({ from: 'Portfolio chat <chat@updates.blogllm.com>', to: [to], subject: `${(info.find((r) => r[0] === 'Booked on Calendly') || [])[1] === 'YES' ? 'BOOKED - ' : (info.find((r) => r[0] === 'Booking clicked') || [])[1] === 'YES' ? 'Clicked Book - ' : ''}Chat transcript (${userCount} msg): "${first.slice(0, 50)}${first.length > 50 ? '...' : ''}"`, text, html }),
     });
     if (!r.ok) SENT.delete(dedupe);
   } catch { SENT.delete(dedupe); }

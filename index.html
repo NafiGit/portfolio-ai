@@ -323,7 +323,7 @@ footer{border-top:1px solid var(--line);padding:4rem 0 3rem}
 .chat-av{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:top;flex-shrink:0}
 .chat-title{font-family:var(--font-display);font-weight:600;font-size:1rem;line-height:1.2}
 .chat-sub{font-size:.76rem;color:var(--dim)}
-.chat-close{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;transition:background .2s,color .2s}
+.chat-close{margin-left:0;background:none;border:none;color:var(--muted);cursor:pointer;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;transition:background .2s,color .2s}
 .chat-close:hover{background:rgba(255,255,255,.06);color:var(--text)}
 .chat-close svg{width:18px;height:18px}
 .chat-messages{flex:1;overflow-y:auto;padding:1.1rem 1rem;display:flex;flex-direction:column;gap:.75rem;scrollbar-width:thin;scrollbar-color:#333 transparent}
@@ -355,6 +355,42 @@ footer{border-top:1px solid var(--line);padding:4rem 0 3rem}
 .chat-send.ready:active{transform:scale(.94)}
 .chat-foot{text-align:center;font-size:.7rem;color:#55555c;margin-top:.5rem}
 @media(max-width:520px){.chat-panel{left:0;right:0;bottom:0;width:100%;max-width:none;height:min(78vh,600px);border-radius:18px 18px 0 0;border-bottom:none}}
+.chat-sub{display:flex;align-items:center;gap:.35rem}
+.chat-live{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(74,222,128,.15);flex-shrink:0}
+.chat-book{margin-left:auto;display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .7rem;border-radius:999px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);color:var(--cta);font:600 .78rem var(--font-body);cursor:pointer;transition:background .2s,border-color .2s}
+.chat-book:hover{background:rgba(251,191,36,.16);border-color:var(--cta)}
+.chat-book svg{width:16px;height:16px}
+.chat-book+.chat-close{margin-left:.15rem}
+.chat-col{display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.chat-row.bot{max-width:92%}
+.chat-msg.md{white-space:normal}
+.chat-msg.md p{margin:0}.chat-msg.md p+p,.chat-msg.md p+ul,.chat-msg.md p+ol,.chat-msg.md ul+p,.chat-msg.md ol+p{margin-top:.55rem}
+.chat-msg.md ul,.chat-msg.md ol{margin:.35rem 0 0;padding-left:1.15rem}.chat-msg.md li{margin:.2rem 0}
+.chat-msg.md strong{color:#fff;font-weight:600}
+.chat-msg.md code{font-family:var(--font-mono);font-size:.82em;background:#2c2c31;padding:.08rem .3rem;border-radius:5px}
+.chat-steps{font-size:.76rem;color:var(--dim);background:transparent;border:1px solid #2a2a2e;border-radius:12px;padding:.4rem .7rem;animation:msgIn .25s ease-out}
+.chat-steps summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.4rem;color:var(--muted);user-select:none}
+.chat-steps summary::-webkit-details-marker{display:none}
+.chat-steps summary::before{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-right:.1rem}
+.chat-steps[open] summary::before{transform:rotate(45deg)}
+.chat-steps ul{list-style:none;margin:.45rem 0 .1rem;padding:0;display:flex;flex-direction:column;gap:.3rem}
+.chat-steps li{display:flex;align-items:baseline;gap:.45rem;line-height:1.4}
+.chat-steps .st-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:#52525b;transform:translateY(-1px)}
+.chat-steps li.run .st-dot{background:var(--cta);animation:dot 1.2s ease-in-out infinite}
+.chat-steps li.done .st-dot{background:var(--green)}
+.chat-steps .st-l{color:#c4c4c8}.chat-steps .st-d{color:var(--dim)}
+.chat-card{background:linear-gradient(180deg,#25221a,#1c1c1f);border:1px solid rgba(251,191,36,.35);border-radius:16px;padding:.9rem;animation:msgIn .3s ease-out}
+.chat-card-t{font-family:var(--font-display);font-weight:600;font-size:.95rem;color:var(--text)}
+.chat-card-s{font-size:.8rem;color:var(--muted);margin:.25rem 0 .7rem;line-height:1.45}
+.chat-card-b{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.chat-card-b button{display:flex;flex-direction:column;align-items:center;gap:.05rem;padding:.6rem .4rem;border-radius:12px;border:1px solid #3a3a40;background:#1a1a1d;color:var(--text);font:600 .88rem var(--font-body);cursor:pointer;transition:transform .15s,border-color .2s}
+.chat-card-b button small{font-weight:400;font-size:.72rem;color:var(--muted)}
+.chat-card-b button.primary{background:var(--cta);border-color:var(--cta);color:#111}
+.chat-card-b button.primary small{color:#3f3410}
+.chat-card-b button:hover{transform:translateY(-1px);border-color:var(--cta)}
+.chat-card-o{display:block;margin:.55rem auto 0;background:none;border:none;color:var(--muted);font:.76rem var(--font-body);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.chat-suggest button[data-book]{border-color:rgba(251,191,36,.5);color:var(--cta)}
+@media(max-width:520px){.chat-panel{height:min(88dvh,680px);max-height:none}.chat-input input{font-size:16px}.chat-book span{display:none}.chat-book{padding:0 .55rem}.chat-row{max-width:94%}}
 @media(max-width:600px){.final .cta-note{display:block;text-align:center}.final .cta-note svg{display:inline-block;vertical-align:-3px;margin-right:.35rem}}
 @media(max-width:600px){.edu{padding:0 0 3rem}.final{padding:4rem 0 4.5rem}footer{padding:3rem 0 2.5rem}}
 /* first-screen + experience phone pass */
@@ -425,7 +461,7 @@ gtag('js',new Date());
 gtag('set',Object.assign({site_name:'nahfid_portfolio'},window.nnFirstTouch));
 gtag('config','G-KEHDPCNV2D',Object.assign({site_name:'nahfid_portfolio',page_type:document.documentElement.getAttribute('data-page')||'home',funnel_step:1},window.nnFirstTouch));
 (function(){
-  var STEP={engaged_visit:2,project_click:3,paper_click:3,bragsheet_view:3,resume_download:3,cta_click:4,chat_open:4,chat_message_sent:5,email_click:5,generate_lead:5};
+  var STEP={booking_card_shown:4,booking_click:5,engaged_visit:2,project_click:3,paper_click:3,bragsheet_view:3,resume_download:3,cta_click:4,chat_open:4,chat_message_sent:5,email_click:5,generate_lead:5};
   window.nnTrack=function(name,params){
     try{
       var p=Object.assign({site_name:'nahfid_portfolio',transport_type:'beacon'},window.nnFirstTouch||{});
@@ -786,18 +822,20 @@ gtag('config','G-KEHDPCNV2D',Object.assign({site_name:'nahfid_portfolio',page_ty
 <div id="chatPanel" class="chat-panel" aria-hidden="true" role="dialog" aria-label="Ask about Nahfid">
   <div class="chat-header">
     <img class="chat-av" src="assets/profile.png" alt="" width="36" height="36" loading="lazy">
-    <div><div class="chat-title">Ask about Nahfid</div><div class="chat-sub">AI assistant &middot; answers from his resume</div></div>
+    <div><div class="chat-title">Ask about Nahfid</div><div class="chat-sub"><span class="chat-live"></span>AI agent &middot; checks his resume, projects and blog</div></div>
+    <button id="chatBook" class="chat-book" type="button" aria-label="Book a call with Nahfid" title="Book a call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M12 13.5v4M10 15.5h4"/></svg><span>Book</span></button>
     <button id="chatClose" class="chat-close" aria-label="Close chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
   <div class="chat-suggest" id="chatSuggest">
-    <button type="button">What has he shipped?</button>
+    <button type="button">What has he built?</button>
+    <button type="button">Is he open to roles?</button>
     <button type="button">Tell me about his research</button>
-    <button type="button">Can we work together?</button>
+    <button type="button" data-book>Book a call</button>
   </div>
   <form id="chatForm" class="chat-form">
     <div class="chat-input">
-      <input id="chatInput" type="text" placeholder="Ask anything about Nahfid&hellip;" autocomplete="off" maxlength="500" aria-label="Your question">
+      <input id="chatInput" type="text" placeholder="Ask anything about Nahfid&hellip;" autocomplete="off" maxlength="1000" aria-label="Your question">
       <button type="submit" class="chat-send" id="chatSend" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
     </div>
     <div class="chat-foot">AI can make mistakes. Check the resume for details.<br>Chats are saved so Nahfid can follow up.</div>
@@ -876,7 +914,7 @@ gtag('config','G-KEHDPCNV2D',Object.assign({site_name:'nahfid_portfolio',page_ty
   }, { threshold: .45 }).observe(note);
 })();
 
-// chat
+// chat (agentic: streamed tool steps, markdown replies, weekend booking card)
 (function(){
   var panel = document.getElementById('chatPanel');
   var form = document.getElementById('chatForm');
@@ -884,8 +922,9 @@ gtag('config','G-KEHDPCNV2D',Object.assign({site_name:'nahfid_portfolio',page_ty
   var send = document.getElementById('chatSend');
   var messages = document.getElementById('chatMessages');
   var suggest = document.getElementById('chatSuggest');
-  var history = [], busy = false;
+  var history = [], busy = false, bookingShown = false;
   var T = function(n,p){ if (window.nnTrack) window.nnTrack(n,p); };
+  var CAL = 'https://calendly.com/nissarnahfid/nahfid-1-1?utm_source=portfolio&utm_medium=chat';
   var sid = '';
   try { sid = sessionStorage.getItem('nn_chat_sid') || ''; } catch(e){}
   if (!/^[a-z0-9-]{8,64}$/.test(sid)) { sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12)); try { sessionStorage.setItem('nn_chat_sid', sid); } catch(e){} }
@@ -893,6 +932,7 @@ gtag('config','G-KEHDPCNV2D',Object.assign({site_name:'nahfid_portfolio',page_ty
   ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','ref'].forEach(function(k){ if (qs.get(k)) utm[k] = qs.get(k).slice(0,100); });
   var meta = { page: location.pathname + location.hash, referrer: (document.referrer || '').slice(0,300), utm: utm, device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop', tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || '') };
   var log = [], loggedCount = 0, userCount = 0;
+  var note = function(t){ log.push({ role: 'system', content: t, t: new Date().toISOString() }); };
   var flush = function(){
     if (!userCount || log.length === loggedCount || !navigator.sendBeacon) return;
     try {
@@ -905,40 +945,155 @@ gtag('config','G-KEHDPCNV2D',Object.assign({site_name:'nahfid_portfolio',page_ty
   var open = function(src){ if (!panel.classList.contains('open')) T('chat_open', { source: src || 'button' }); panel.classList.add('open'); panel.setAttribute('aria-hidden','false'); setTimeout(function(){ input.focus(); }, 250); };
   var close = function(){ if (panel.classList.contains('open')) T('chat_close', { messages_sent: userCount }); panel.classList.remove('open'); panel.setAttribute('aria-hidden','true'); };
   document.getElementById('chatClose').addEventListener('click', close);
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !document.querySelector('.calendly-overlay')) close(); });
   document.querySelectorAll('[data-open-chat]').forEach(function(b){ b.addEventListener('click', function(){ open(b.closest('footer') ? 'footer' : (b.classList.contains('ask-btn') ? 'hero' : 'button')); }); });
   var sync = function(){ send.disabled = busy || !input.value.trim(); send.classList.toggle('ready', !send.disabled); };
   input.addEventListener('input', sync);
+  var scroll = function(){ messages.scrollTop = messages.scrollHeight; };
 
-  // text -> nodes, with bare URLs turned into links (no innerHTML on model output)
-  var fill = function(el, text){
-    var re = /(https?:\/\/[^\s)]+|(?:[a-z0-9-]+\.)+(?:com|in|app|co|xyz|org)(?:\/[^\s)]*)?|[\w.+-]+@[\w-]+\.[\w.]+)/gi, last = 0, m;
+  // ---- safe markdown: **bold**, `code`, [text](https://...), bare URLs, "-" / "1." lists. No innerHTML on model text.
+  var linkify = function(el, text){
+    var re = /(\*\*[^*\n]+\*\*|`[^`\n]+`|\[[^\]\n]{1,120}\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s)<]+)/g, last = 0, m;
     while ((m = re.exec(text))) {
       if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
-      var url = m[0].replace(/[.,;:!?]+$/, ''), a = document.createElement('a');
-      a.href = url.indexOf('@') > 0 && url.indexOf('/') < 0 ? 'mailto:' + url : (/^https?:/.test(url) ? url : 'https://' + url);
-      a.target = '_blank'; a.rel = 'noopener'; a.textContent = url;
-      el.appendChild(a);
-      last = m.index + url.length; re.lastIndex = last;
+      var tok = m[0], node;
+      if (tok.slice(0,2) === '**') { node = document.createElement('strong'); node.textContent = tok.slice(2,-2); }
+      else if (tok[0] === '`') { node = document.createElement('code'); node.textContent = tok.slice(1,-1); }
+      else if (tok[0] === '[') { node = document.createElement('a'); node.href = m[2]; node.textContent = tok.slice(1, tok.indexOf('](')); }
+      else { var u = tok.replace(/[.,;:!?]+$/, ''); node = document.createElement('a'); node.href = u; node.textContent = u.replace(/^https?:\/\//,''); re.lastIndex = m.index + u.length; tok = u; }
+      if (node.tagName === 'A') { node.target = '_blank'; node.rel = 'noopener'; }
+      el.appendChild(node); last = m.index + tok.length;
     }
     if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
   };
-  var add = function(role, text){
-    var row = document.createElement('div');
-    row.className = 'chat-row ' + role;
-    if (role === 'bot') { var av = document.createElement('img'); av.src = 'assets/profile.png'; av.alt = ''; row.appendChild(av); }
-    var msg = document.createElement('div');
-    msg.className = 'chat-msg';
-    if (text) fill(msg, text);
-    row.appendChild(msg);
-    messages.appendChild(row);
-    messages.scrollTop = messages.scrollHeight;
-    return msg;
+  var renderMd = function(el, text){
+    var lines = String(text).replace(/\r/g,'').replace(/^#{1,6}\s+(.*)$/gm, '**$1**').split('\n'), list = null, para = null;
+    lines.forEach(function(line){
+      var li = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+      if (li) { para = null; if (!list) { list = document.createElement(/^\s*\d/.test(line) ? 'ol' : 'ul'); el.appendChild(list); } var item = document.createElement('li'); linkify(item, li[1]); list.appendChild(item); return; }
+      list = null;
+      if (!line.trim()) { para = null; return; }
+      if (!para) { para = document.createElement('p'); el.appendChild(para); } else para.appendChild(document.createElement('br'));
+      linkify(para, line);
+    });
   };
-  add('bot', "Hi! I answer questions about Nahfid's work, research and experience. What would you like to know?");
+  var row = function(role){
+    var r = document.createElement('div'); r.className = 'chat-row ' + role;
+    if (role === 'bot') { var av = document.createElement('img'); av.src = 'assets/profile.png'; av.alt = ''; r.appendChild(av); }
+    var col = document.createElement('div'); col.className = 'chat-col'; r.appendChild(col);
+    messages.appendChild(r); return col;
+  };
+  var bubble = function(col, role, text){
+    var msg = document.createElement('div'); msg.className = 'chat-msg' + (role === 'bot' ? ' md' : '');
+    if (role === 'bot') renderMd(msg, text); else msg.textContent = text;
+    col.appendChild(msg); scroll(); return msg;
+  };
+  var add = function(role, text){ return bubble(row(role), role, text); };
+
+  // ---- weekend booking (dates in IST)
+  var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+  var weekendDays = function(){
+    var ist = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })), d = ist.getDay(), h = ist.getHours();
+    var mk = function(target){
+      var add = (target - d + 7) % 7; if (add === 0 && h >= 17) add = 7;
+      var x = new Date(ist.getFullYear(), ist.getMonth(), ist.getDate() + add);
+      var iso = x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate());
+      return { day: target === 6 ? 'saturday' : 'sunday', iso: iso, month: iso.slice(0, 7), label: add === 0 ? 'Today' : x.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) };
+    };
+    return [mk(6), mk(0)].sort(function(a, b){ return a.iso < b.iso ? -1 : 1; });
+  };
+  var calLoading = null;
+  var loadCal = function(){
+    if (window.Calendly) return Promise.resolve(true);
+    if (calLoading) return calLoading;
+    calLoading = new Promise(function(resolve){
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://assets.calendly.com/assets/external/widget.css'; document.head.appendChild(css);
+      var s = document.createElement('script'); s.src = 'https://assets.calendly.com/assets/external/widget.js'; s.async = true;
+      var tm = setTimeout(function(){ resolve(false); }, 3500);
+      s.onload = function(){ clearTimeout(tm); resolve(!!window.Calendly); }; s.onerror = function(){ clearTimeout(tm); resolve(false); };
+      document.head.appendChild(s);
+    });
+    return calLoading;
+  };
+  var openCal = function(url){
+    var w = null;
+    loadCal().then(function(ok){
+      if (ok && window.Calendly) { try { window.Calendly.initPopupWidget({ url: url }); return; } catch(e){} }
+      w = window.open(url, '_blank', 'noopener');
+      if (!w) location.href = url;
+    });
+  };
+  var lastBookMethod = 'chat_card';
+  var book = function(method, day, url){
+    lastBookMethod = method;
+    T('booking_click', { method: method, day: day || 'any' });
+    T('generate_lead', { lead_source: 'portfolio', method: 'calendly_chat', position: method });
+    note('(visitor clicked Book: ' + method.replace('_', ' ') + (day ? ', ' + day : '') + ')');
+    openCal(url);
+  };
+  var bookingCard = function(info, trigger){
+    bookingShown = true;
+    T('booking_card_shown', { trigger: trigger || 'agent', day_preference: (info && info.day_preference) || 'weekend' });
+    note('(booking card shown: ' + (trigger || 'agent') + ')');
+    var col = row('bot'), card = document.createElement('div'); card.className = 'chat-card';
+    var h = document.createElement('div'); h.className = 'chat-card-t'; h.textContent = 'Book a free 15-min call with Nahfid';
+    var p = document.createElement('div'); p.className = 'chat-card-s'; p.textContent = (info && info.reason ? info.reason.replace(/\.?$/, '. ') : '') + 'He keeps Saturdays and Sundays free for calls.';
+    var btns = document.createElement('div'); btns.className = 'chat-card-b';
+    var days = weekendDays(), pref = info && info.day_preference;
+    if (pref === 'sunday' && days[0].day !== 'sunday') days.reverse();
+    if (pref === 'saturday' && days[0].day !== 'saturday') days.reverse();
+    days.forEach(function(d, i){
+      var b = document.createElement('button'); b.type = 'button'; b.className = i === 0 ? 'primary' : '';
+      b.innerHTML = '<span></span><small></small>';
+      b.querySelector('span').textContent = d.day === 'saturday' ? 'Saturday' : 'Sunday';
+      b.querySelector('small').textContent = d.label;
+      b.addEventListener('click', function(){ book('chat_card', d.day, CAL + '&month=' + d.month + '&date=' + d.iso); });
+      btns.appendChild(b);
+    });
+    var other = document.createElement('button'); other.type = 'button'; other.className = 'chat-card-o'; other.textContent = 'See all times';
+    other.addEventListener('click', function(){ book('chat_card', 'any', CAL); });
+    card.appendChild(h); card.appendChild(p); card.appendChild(btns); card.appendChild(other);
+    col.appendChild(card); scroll();
+  };
+  document.getElementById('chatBook').addEventListener('click', function(){ var d = weekendDays()[0]; book('header_icon', d.day, CAL + '&month=' + d.month + '&date=' + d.iso); });
+  window.addEventListener('message', function(e){
+    if (e.origin !== 'https://calendly.com' || !e.data || typeof e.data.event !== 'string') return;
+    if (e.data.event === 'calendly.date_and_time_selected') T('booking_time_selected', { method: lastBookMethod });
+    if (e.data.event === 'calendly.event_scheduled') {
+      T('booking_scheduled', { method: lastBookMethod });
+      note('(visitor BOOKED a call through Calendly, via ' + lastBookMethod.replace('_', ' ') + ')');
+      add('bot', "You're booked. Nahfid will see you then, and Calendly has sent you the details.");
+      flush();
+    }
+  });
+
+  // ---- tool steps
+  var stepBox = function(col){
+    var d = document.createElement('details'); d.className = 'chat-steps';
+    var s = document.createElement('summary'); s.textContent = 'Working…'; d.appendChild(s);
+    var ul = document.createElement('ul'); d.appendChild(ul);
+    col.appendChild(d);
+    var items = {}, count = 0;
+    return {
+      el: d,
+      update: function(ev){
+        var li = items[ev.id];
+        if (!li) { li = document.createElement('li'); li.innerHTML = '<span class="st-dot"></span><span class="st-l"></span><span class="st-d"></span>'; ul.appendChild(li); items[ev.id] = li; }
+        li.querySelector('.st-l').textContent = ev.label || ev.tool;
+        li.querySelector('.st-d').textContent = ev.detail ? ' · ' + ev.detail : '';
+        li.className = ev.status === 'done' ? 'done' : 'run';
+        if (ev.status === 'done') { count++; T('chat_tool_used', { tool_name: ev.tool }); }
+        s.textContent = ev.status === 'done' ? ('Used ' + count + ' step' + (count === 1 ? '' : 's')) : (ev.label || 'Working') + '…';
+        scroll();
+      }
+    };
+  };
+
+  add('bot', "Hi! I'm Nahfid's AI agent. I can dig through his work, projects, research and blog. What would you like to know?");
 
   var ask = async function(text, via){
     if (busy || !text) return;
+    if (text.length > 1000) { add('bot', 'That message is too long. Please keep it under 1,000 characters.'); return; }
     userCount++;
     log.push({ role: 'user', content: text.slice(0, 2000), t: new Date().toISOString() });
     T('chat_message_sent', { message_count: userCount, message_length: text.length, via: via || 'typed' });
@@ -947,29 +1102,67 @@ gtag('config','G-KEHDPCNV2D',Object.assign({site_name:'nahfid_portfolio',page_ty
     add('user', text);
     history.push({ role: 'user', content: text });
     input.value = ''; busy = true; sync();
-    var typing = add('bot', '');
-    typing.classList.add('chat-typing');
-    typing.innerHTML = '<span></span><span></span><span></span>';
-    var data = null, ok = false;
-    for (var i = 0; i < 3; i++) {
+    var col = row('bot');
+    var typing = document.createElement('div'); typing.className = 'chat-msg chat-typing'; typing.innerHTML = '<span></span><span></span><span></span>'; col.appendChild(typing); scroll();
+    var steps = null, final = null, errCode = null, httpStatus = 0, gotEvent = false, toolsUsed = [];
+    var onEvent = function(ev){
+      gotEvent = true;
+      if (ev.type === 'step') { if (!steps) { steps = stepBox(col); col.insertBefore(steps.el, typing); } steps.update(ev); if (ev.status === 'done') toolsUsed.push(ev.tool); }
+      else if (ev.type === 'reply') final = ev;
+      else if (ev.type === 'error') errCode = ev.error;
+    };
+    for (var i = 0; i < 3 && !final && !errCode; i++) {
       try {
-        var res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history, sid: sid, meta: meta }) });
-        data = await res.json();
-        if (res.ok && data && data.reply) { ok = true; break; }
+        var res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history, sid: sid, meta: meta, stream: true, booking_shown: bookingShown }) });
+        httpStatus = res.status;
+        var ct = res.headers.get('content-type') || '';
+        if (!res.ok || ct.indexOf('ndjson') < 0) {
+          var data = await res.json().catch(function(){ return null; });
+          if (data && data.reply) { (data.steps || []).forEach(onEvent); onEvent({ type: 'reply', reply: data.reply, booking: data.booking, tools: data.tools }); }
+          else if (data && data.error) { errCode = data.error; }
+          if (res.status === 429 || res.status === 413 || res.status === 500) break;
+        } else if (res.body && res.body.getReader) {
+          var reader = res.body.getReader(), dec = new TextDecoder(), buf = '';
+          while (true) {
+            var chunk = await reader.read(); if (chunk.done) break;
+            buf += dec.decode(chunk.value, { stream: true });
+            var parts = buf.split('\n'); buf = parts.pop();
+            parts.forEach(function(l){ if (l.trim()) { try { onEvent(JSON.parse(l)); } catch(e){} } });
+          }
+          if (buf.trim()) { try { onEvent(JSON.parse(buf)); } catch(e){} }
+        } else {
+          var txt = await res.text(); txt.split('\n').forEach(function(l){ if (l.trim()) { try { onEvent(JSON.parse(l)); } catch(e){} } });
+        }
       } catch (err) {}
-      if (i < 2) await new Promise(function(r){ setTimeout(r, 400 * (i + 1)); });
+      if (gotEvent) break;
+      if (!final && !errCode && i < 2) await new Promise(function(r){ setTimeout(r, 500 * (i + 1)); });
     }
-    typing.parentNode.remove();
+    typing.remove();
     busy = false; sync();
-    if (ok) { add('bot', data.reply.replace(/\*\*|__|^#+\s/gm, '')); history.push({ role: 'assistant', content: data.reply }); log.push({ role: 'assistant', content: String(data.reply).slice(0, 3000), t: new Date().toISOString() }); T('chat_reply_received', { latency_ms: Date.now() - t0, reply_length: String(data.reply).length, message_count: userCount }); }
-    else { T('chat_error', { error_type: (data && data.error) ? String(data.error).slice(0, 60) : 'network', latency_ms: Date.now() - t0 }); log.push({ role: 'system', content: '(reply failed)', t: new Date().toISOString() }); }
-    if (ok) {}
-    else if (data && data.error === 'OPENROUTER_API_KEY not configured') add('bot', 'Chat is not configured yet. Email nissarnahfid@gmail.com.');
-    else add('bot', 'The free models are busy right now. Try again in a moment, or email nissarnahfid@gmail.com.');
+    if (final && final.reply) {
+      bubble(col, 'bot', final.reply);
+      history.push({ role: 'assistant', content: final.reply });
+      log.push({ role: 'assistant', content: String(final.reply).slice(0, 3000), t: new Date().toISOString() });
+      if (toolsUsed.length) note('(tools: ' + toolsUsed.join(', ') + ')');
+      T('chat_reply_received', { latency_ms: Date.now() - t0, reply_length: String(final.reply).length, message_count: userCount, tools_count: toolsUsed.length });
+      if (final.booking && !bookingShown) bookingCard(final.booking, 'agent');
+    } else {
+      if (!col.children.length) col.parentNode.remove();
+      T('chat_error', { error_type: errCode || (httpStatus ? 'http_' + httpStatus : 'network'), latency_ms: Date.now() - t0 });
+      note('(reply failed: ' + (errCode || httpStatus || 'network') + ')');
+      if (errCode === 'rate_limited') add('bot', "You've reached the chat limit for this hour. The quickest way to get answers now is a short call with Nahfid.");
+      else if (errCode === 'too_long') add('bot', 'That message is too long. Please keep it under 1,000 characters.');
+      else if (errCode === 'no_model_key') add('bot', 'The chat is offline right now, but you can still book a call with Nahfid.');
+      else add('bot', 'The free models are busy right now. Try again in a moment, or book a quick call with Nahfid.');
+      if (errCode !== 'too_long' && !bookingShown) bookingCard({ day_preference: 'weekend' }, 'error');
+    }
     input.focus();
   };
   form.addEventListener('submit', function(e){ e.preventDefault(); ask(input.value.trim()); });
-  suggest.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ ask(b.textContent, 'suggestion'); }); });
+  suggest.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+    if (b.hasAttribute('data-book')) { suggest.style.display = 'none'; add('bot', "Here you go. Pick a slot and Nahfid will see you then."); bookingCard({ day_preference: 'weekend' }, 'chip'); return; }
+    ask(b.textContent, 'suggestion');
+  }); });
 })();
 </script>
 <script>

@@ -38,15 +38,14 @@ let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('ok',
 
 await test('fake model: tools run, streaming steps, booking on intent, alert email with tools', async () => {
   const res = mkRes();
-  await handle(mkReq({ stream: true, sid: 'test-sid-1', messages: [{ role: 'user', content: 'What has he built? Can we talk this weekend?' }] }), res, { env: ENV_FAKE, fetch: mkFetch(() => ({})) });
+  await handle(mkReq({ stream: true, sid: 'test-sid-1', messages: [{ role: 'user', content: 'What has he built? Can we talk on Tuesday night?' }] }), res, { env: ENV_FAKE, fetch: mkFetch(() => ({})) });
   const ev = lines(res);
   const steps = ev.filter((e) => e.type === 'step' && e.status === 'done').map((e) => e.tool);
   assert.deepEqual(steps, ['get_profile', 'search_projects', 'show_booking']);
   assert.ok(ev.every((e) => e.type !== 'step' || !/[{}]/.test(e.label + (e.detail || ''))), 'no raw JSON in step text');
   const reply = ev.find((e) => e.type === 'reply');
   assert.ok(reply.reply.includes('Fake answer'));
-  assert.equal(reply.booking.day_preference, 'weekend');
-  assert.match(reply.booking.url, /calendly\.com\/nissarnahfid\/nahfid-1-1\?utm_source=portfolio&utm_medium=chat/);
+  assert.deepEqual(reply.booking, { url: '/book' });
   assert.equal(ev[ev.length - 1].type, 'done');
   assert.equal(calls.resend, 1);
   assert.match(calls.lastResend.text, /Tools used: get_profile, search_projects, show_booking/);
@@ -62,23 +61,31 @@ await test('json mode + blog search via RSS', async () => {
   assert.equal(res.body.booking, null, 'no booking on a pure factual first question');
 });
 
-await test('real provider path: tool_calls -> tool results -> answer; tools sent; no Gmail, no Calendly in reply', async () => {
+await test('provider tool calls use the local booking page and omit contact details', async () => {
   calls.llm = [];
   const script = (b, i) => {
-    if (i === 1) { assert.ok(Array.isArray(b.tools) && b.tools.length === 4); return { role: 'assistant', content: null, tool_calls: [{ id: 'a', type: 'function', function: { name: 'get_profile', arguments: '{"section":"experience"}' } }, { id: 'b', type: 'function', function: { name: 'show_booking', arguments: '{"day_preference":"saturday","reason":"Discuss the role"}' } }] }; }
+    if (i === 1) {
+      assert.equal(b.tools.length, 4);
+      const booking = b.tools.find(t => t.function.name === 'show_booking');
+      assert.deepEqual(booking.function.parameters.properties, {});
+      assert.match(b.messages[0].content, /any day, at any hour/);
+      return { role: 'assistant', content: null, tool_calls: [
+        { id: 'a', type: 'function', function: { name: 'get_profile', arguments: '{"section":"experience"}' } },
+        { id: 'b', type: 'function', function: { name: 'show_booking', arguments: '{"url":"https://example.org","reason":"private"}' } },
+      ] };
+    }
     const toolMsgs = b.messages.filter((m) => m.role === 'tool');
     assert.equal(toolMsgs.length, 2);
-    assert.match(toolMsgs[0].content, /388,000/);
-    return { role: 'assistant', content: 'He built an admissions model on **388,000** decisions. Mail someone@example.com or https://calendly.com/nissarnahfid/nahfid-1-1 to talk.' };
+    assert.match(toolMsgs[0].content, /LightGBM.*later intake cycles/);
+    return { role: 'assistant', content: 'He built an admissions model with **LightGBM**. Mail someone@example.com to talk.' };
   };
   const res = mkRes();
   await handle(mkReq({ sid: 'test-sid-3', messages: [{ role: 'user', content: 'Is he open to roles?' }] }), res, { env: { OPENROUTER_API_KEY: 'k' }, fetch: mkFetch(script) });
   assert.equal(res.code, 200);
   assert.equal(calls.llm.length, 2);
   assert.equal(calls.llm[0].model, 'google/gemma-4-31b-it:free');
-  assert.ok(!/@|calendly/i.test(res.body.reply), res.body.reply);
-  assert.equal(res.body.booking.day_preference, 'saturday');
-  assert.equal(res.body.booking.reason, 'Discuss the role');
+  assert.doesNotMatch(res.body.reply, /@/);
+  assert.deepEqual(res.body.booking, { url: '/book' });
 });
 
 await test('provider rejects tools (400) -> server-side retrieval fallback answers', async () => {
@@ -91,11 +98,97 @@ await test('provider rejects tools (400) -> server-side retrieval fallback answe
   assert.ok(res.body.steps.some((s) => s.label === 'Checked his research'));
 });
 
-await test('second visitor message auto-shows booking once; not again when already shown', async () => {
+await test('research and project lookups agree on the Zooni contribution and distinguish the two BlogLLM date ranges', async () => {
+  calls.llm = [];
+  const script = (b, round) => {
+    if (round === 1) return { role: 'assistant', content: null, tool_calls: [
+      { id: 'speech', type: 'function', function: { name: 'search_projects', arguments: '{"query":"Zooni voice model"}' } },
+      { id: 'papers', type: 'function', function: { name: 'get_profile', arguments: '{"section":"research"}' } },
+      { id: 'growth', type: 'function', function: { name: 'search_projects', arguments: '{"query":"BlogLLM Instagram growth"}' } },
+    ] };
+    const [speech, papers, growth] = b.messages.filter(m => m.role === 'tool').map(m => JSON.parse(m.content));
+    assert.equal(speech.results[0].name, 'Zooni');
+    assert.equal(speech.results[0].url, 'https://zooni.learnkashmiri.workers.dev/');
+    for (const facts of [speech.results[0].desc, JSON.stringify(papers.data)]) {
+      assert.match(facts, /helped optimize the training pipeline for the Kashmiri voice model/);
+    }
+    assert.equal(growth.results[0].name, 'BlogLLM');
+    assert.match(growth.results[0].desc, /73 on 29 November to 619 on 26 December 2026/);
+    assert.match(growth.results[0].desc, /26 November to 25 December 2026.*87,581 views, 1,073 saves and 354 shares/);
+    return { role: 'assistant', content: 'He helped optimize the training pipeline.' };
+  };
+  const res = mkRes();
+  await handle(mkReq({ messages: [{ role: 'user', content: 'How did he contribute to Zooni and BlogLLM?' }] }), res, { env: { OPENROUTER_API_KEY: 'k' }, fetch: mkFetch(script) });
+  assert.equal(res.code, 200);
+  assert.equal(calls.llm.length, 2);
+});
+
+await test('research separates first-author IEEE work, preprint bylines and Kashmiri coverage', async () => {
+  calls.llm = [];
+  const script = (body, round) => {
+    if (round === 1) return { role: 'assistant', content: null, tool_calls: [
+      { id: 'work', type: 'function', function: { name: 'get_profile', arguments: '{"section":"research"}' } },
+      { id: 'credits', type: 'function', function: { name: 'get_profile', arguments: '{"section":"authorship"}' } },
+      { id: 'redis', type: 'function', function: { name: 'search_projects', arguments: '{"query":"freelance redis fashion"}' } },
+    ] };
+    const [research, credits, work] = body.messages.filter(m => m.role === 'tool').map(m => JSON.parse(m.content));
+    assert.doesNotMatch(JSON.stringify(research.data), /Malik|Iqbal/);
+    const ieee = research.data.filter(p => p.venue?.startsWith('IEEE'));
+    assert.deepEqual(ieee.map(p => p.role), ['First author', 'First author']);
+    assert.match(ieee[0].title, /AWS for Cryptojacking/);
+    assert.match(ieee[1].title, /Navigating the Cloud/);
+    assert.equal(research.data.filter(p => p.role === 'Co-author').length, 4);
+    assert.match(research.data.find(item => item.url.includes('etvbharat.com')).note, /Kashmiri/);
+    const order = credits.data.join(' ');
+    assert.match(order, /KS-PRET-5M: Malik, Nissar\./);
+    assert.match(order, /Koshur Pixel: Malik, Iqbal, Nissar\./);
+    assert.match(order, /Koshur Diacritizer and BharatSetu: Malik, Nissar, Iqbal\./);
+    assert.equal(work.results[0].name, 'ruluka.com');
+    assert.match(work.results[0].kind, /Freelance/);
+    assert.match(work.results[0].desc, /Redis.*cache search results.*fashion/);
+    return { role: 'assistant', content: 'Nahfid was first author on both IEEE papers.' };
+  };
+  const res = mkRes();
+  await handle(mkReq({ messages: [{ role: 'user', content: 'What did he publish, who co-authored it, and what did he freelance on?' }] }), res, { env: { OPENROUTER_API_KEY: 'k' }, fetch: mkFetch(script) });
+  assert.equal(res.code, 200);
+  assert.equal(calls.llm.length, 2);
+});
+
+await test('Nbyula lookups distinguish the evaluation, production fixes, launches and prototypes', async () => {
+  calls.llm = [];
+  const script = (b, round) => {
+    if (round === 1) return { role: 'assistant', content: null, tool_calls: [
+      { id: 'roles', type: 'function', function: { name: 'get_profile', arguments: '{"section":"experience"}' } },
+      { id: 'work', type: 'function', function: { name: 'search_projects', arguments: '{"query":"Nbyula"}' } },
+      { id: 'browser', type: 'function', function: { name: 'search_projects', arguments: '{"query":"browser agent"}' } },
+    ] };
+    const [experience, work, browser] = b.messages.filter(m => m.role === 'tool').map(m => JSON.parse(m.content));
+    const jobs = experience.data.filter(job => job.org.startsWith('Nbyula'));
+    assert.deepEqual(jobs.map(job => job.when), ['Jan 2026 to now', 'Dec 2024 to Jan 2026']);
+    const current = jobs[0].points.join(' ');
+    assert.match(current, /GEPA.*F1 rose from 0\.84 to 0\.988 on 283 reviewed examples.*separate audit.*legitimate posts/);
+    assert.match(current, /GMAT prep.*3,821 questions, 162 lessons and 6 mock tests/);
+    assert.match(current, /GRE practice.*development version/);
+    assert.match(current, /Prototyped a desktop client.*preview of proposed merges/);
+    assert.match(current, /separate experiment.*LightGBM/);
+    assert.equal(work.results[0].url, 'https://nbyula.com');
+    assert.match(browser.results[0].kind, /prototype/);
+    assert.match(browser.results[0].desc, /real forms.*saved progress.*stopped before submission.*resume after a restart/);
+    assert.doesNotMatch(JSON.stringify(jobs), /opens a pull request|metered API|83%|shipped an internal desktop/i);
+    return { role: 'assistant', content: 'He helped launch GMAT prep and tested a browser prototype.' };
+  };
+  const res = mkRes();
+  await handle(mkReq({ messages: [{ role: 'user', content: 'What did he ship at Nbyula?' }] }), res, { env: { OPENROUTER_API_KEY: 'k' }, fetch: mkFetch(script) });
+  assert.equal(res.code, 200);
+  assert.equal(calls.llm.length, 2);
+});
+
+await test('factual follow-ups and repeat requests do not create extra booking links', async () => {
   const msgs = [{ role: 'user', content: 'What is his stack?' }, { role: 'assistant', content: 'Python...' }, { role: 'user', content: 'Which cloud?' }];
   const res = mkRes();
   await handle(mkReq({ sid: 'test-sid-5', messages: msgs }), res, { env: ENV_FAKE, fetch: mkFetch(() => ({})) });
-  assert.ok(res.body.booking, 'booking auto shown on 2nd message');
+  assert.equal(res.body.booking, null);
+  msgs.push({ role: 'assistant', content: 'AWS' }, { role: 'user', content: 'Can we book a call?' });
   const res2 = mkRes();
   await handle(mkReq({ sid: 'test-sid-6', booking_shown: true, messages: msgs }), res2, { env: ENV_FAKE, fetch: mkFetch(() => ({})) });
   assert.equal(res2.body.booking, null);

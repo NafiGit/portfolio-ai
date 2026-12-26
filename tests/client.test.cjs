@@ -1,5 +1,6 @@
 // Client test: loads index.html in jsdom, routes /api/chat to the real handler with the fake model.
 const { JSDOM } = require('jsdom');
+const assert = require('node:assert/strict');
 const fs = require('fs');
 const DEP = process.env.DEP;
 (async () => {
@@ -24,35 +25,68 @@ const DEP = process.env.DEP;
   const w = dom.window, d = w.document;
   w.gtag = function () { events.push([arguments[1], arguments[2]]); };
   await new Promise((r) => setTimeout(r, 50));
-  // header icon + chips exist
-  if (!d.getElementById('chatBook')) throw new Error('no header book');
-  const chips = [...d.querySelectorAll('#chatSuggest button')].map((b) => b.textContent);
-  console.log('chips', chips);
+  assert.equal(d.getElementById('chatBook').textContent, 'Book a call');
+  assert.equal(d.querySelector('#chatPanel img, #chatSuggest [data-book]'), null);
+  assert.equal(d.querySelectorAll('#chatSuggest button').length, 4);
+  assert.match(d.getElementById('chatNote').textContent, /Chats are saved/);
   d.querySelector('[data-open-chat]').click();
-  // send a work + weekend question
-  const inp = d.getElementById('chatInput'); inp.value = 'What has he built? Can we talk this weekend?';
+  assert.equal(d.activeElement.id, 'chatInput');
+  // A call request should offer one direct link without forwarding the conversation.
+  const inp = d.getElementById('chatInput'); inp.value = 'What has he built? Can we talk on Tuesday night?';
   inp.dispatchEvent(new w.Event('input'));
   d.getElementById('chatForm').dispatchEvent(new w.Event('submit', { cancelable: true }));
+  assert.equal(d.querySelectorAll('#chatLog [role="status"]').length, 1);
+  assert.ok(d.getElementById('chatSuggest').hidden);
   await new Promise((r) => setTimeout(r, 600));
-  const steps = [...d.querySelectorAll('.chat-steps li')].map((li) => li.textContent);
-  console.log('steps', steps, '| summary:', d.querySelector('.chat-steps summary').textContent);
-  console.log('reply html:', [...d.querySelectorAll('.chat-msg.md')].pop().innerHTML);
-  const card = d.querySelector('.chat-card'); if (!card) throw new Error('no booking card');
-  console.log('card buttons', [...card.querySelectorAll('.chat-card-b button')].map((b) => b.textContent));
-  // XSS check: markdown renderer with hostile text
-  const names = events.map((e) => e[0]);
-  console.log('ga events', names.join(','));
-  if (events.some((e) => JSON.stringify(e[1] || {}).includes('weekend?'))) throw new Error('message text leaked to GA');
-  card.querySelector('.chat-card-b button').click();
-  await new Promise((r) => setTimeout(r, 3800)); // calendly script won't load in jsdom -> falls back to window.open
-  console.log('opened', opened);
-  d.getElementById('chatBook').click(); await new Promise((r) => setTimeout(r, 100));
-  console.log('after header click', events.filter((e) => e[0] === 'booking_click' || e[0] === 'generate_lead').map((e) => e[0] + ':' + e[1].method).join(', '));
-  // hostile markdown
-  inp.value = 'x'; // not needed
-  w.document.dispatchEvent(new w.Event('visibilitychange'));
+  assert.equal(d.querySelector('#chatLog [role="status"]'), null);
+  assert.deepEqual(events.filter(([name]) => name === 'chat_tool_used').map(([, props]) => props.tool_name),
+    ['get_profile', 'search_projects', 'show_booking']);
+  assert.equal(d.querySelector('.chat-msg.md strong').textContent, 'Fake answer');
+  const links = d.querySelectorAll('#chatPanel a[href="/book"]');
+  assert.equal(links.length, 2);
+  assert.equal(d.querySelector('.chat-card'), links[1]);
+  inp.value = 'unsubmitted text';
+  for (const link of links) {
+    assert.equal(link.target, '');
+    assert.equal(link.search, '');
+    assert.equal(link.hash, '');
+    link.addEventListener('click', e => e.preventDefault(), {once: true});
+    link.click();
+    assert.equal(w.history.state.chatReturn.draft, inp.value);
+    assert.equal(w.history.state.chatReturn.messages.length, 2);
+    assert.equal(w.location.href, 'https://nahfid.vercel.app/');
+    w.dispatchEvent(new w.PageTransitionEvent('pageshow', {persisted: true}));
+    assert.equal(w.history.state.chatReturn, undefined);
+    assert.equal(d.querySelectorAll('.chat-msg').length, 2);
+  }
+  assert.equal(opened.length, 0);
+  assert.doesNotMatch(JSON.stringify(events), /Tuesday night|unsubmitted text/);
+  assert.equal(events.filter(([name]) => name === 'booking_click').length, 2);
+  const send = async (text) => {
+    inp.value = text;
+    d.getElementById('chatForm').dispatchEvent(new w.Event('submit', { cancelable: true }));
+    await new Promise((r) => setTimeout(r, 20));
+  };
+  w.fetch = async () => Response.json({error:'rate_limited'}, {status:429});
+  await send('Try again');
+  assert.equal(inp.value, 'Try again');
+  assert.match(d.getElementById('chatLog').textContent, /hourly chat limit/);
+  assert.equal(d.querySelectorAll('.chat-card').length, 1);
+  let request;
+  w.fetch = async (url, init) => {
+    request = JSON.parse(init.body);
+    return Response.json({reply:'<img src=x onerror=alert(1)> [link](https://example.org)'});
+  };
+  await send('Try again');
+  assert.equal(request.messages.filter(m => m.content === 'Try again').length, 1);
+  assert.equal(d.querySelector('.chat-msg img'), null);
+  assert.equal(d.querySelector('.chat-msg a').href, 'https://example.org/');
+  inp.focus();
+  d.getElementById('chatClose').click();
+  assert.ok(d.activeElement.matches('[data-open-chat]'));
   Object.defineProperty(d, 'visibilityState', { value: 'hidden', configurable: true });
   d.dispatchEvent(new w.Event('visibilitychange'));
-  console.log('beacons', beacons);
+  assert.ok(beacons.includes('/api/chat-log'));
+  console.log('Chat client passed');
   process.exit(0);
 })().catch((e) => { console.error('FAIL', e); process.exit(1); });

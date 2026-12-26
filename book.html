@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-page="book">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a call with Nahfid Nissar</title>
+  <meta name="description" content="Choose a time for a 15-minute call with Nahfid Nissar.">
+  <link rel="canonical" href="https://nahfid.vercel.app/book">
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="assets/home.css">
+  <link rel="stylesheet" href="assets/book.css">
+  <link rel="stylesheet" href="assets/cursor.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">Nahfid Nissar</a>
+    <a class="back" href="/">Back to portfolio</a>
+  </header>
+  <main class="content booking">
+    <div class="intro">
+      <h1>Book a <em>call.</em></h1>
+      <div class="host">
+        <img src="assets/stickers/kashmir.webp" alt="" width="120" height="120">
+        <span aria-hidden="true">I’ll bring the chai.</span>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to use the calendar, or <a href="mailto:nissarnahfid@gmail.com">email Nahfid</a> with a time and reason.</noscript>
+    <form id="booking" hidden method="post" action="/api/book">
+      <div class="calendar">
+        <div class="month-bar">
+          <button type="button" id="prev" aria-label="Previous month">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <h2 id="month" aria-live="polite"></h2>
+          <button type="button" id="next" aria-label="Next month">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="week" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+        <div class="days" role="group" aria-labelledby="month"></div>
+        <div class="nearby">
+          <button type="button" id="today">Today</button>
+          <button type="button" id="tomorrow">Tomorrow</button>
+        </div>
+      </div>
+      <div class="details">
+        <h2 id="chosen" aria-live="polite"></h2>
+        <p id="zone"></p>
+        <div class="time-row">
+          <label for="time">Start time</label>
+          <input type="time" id="time" name="time" step="60" required aria-describedby="zone">
+        </div>
+        <label for="email">Your email</label>
+        <input autocomplete="email" type="email" name="email" id="email" maxlength="254" placeholder="you@example.com" required>
+        <label for="reason">What should we talk about?</label>
+        <input id="reason" name="reason" type="text" maxlength="300" placeholder="A short reason is plenty" required>
+        <div class="topics" role="group" aria-label="Quick replies">
+          <button type="button">A job opportunity</button>
+          <button type="button">A project</button>
+          <button type="button">Research</button>
+        </div>
+        <input hidden type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        <button class="button primary" id="send" type="submit">Send booking</button>
+        <p id="problem" role="alert" hidden></p>
+        <p id="manual" hidden><a href="mailto:nissarnahfid@gmail.com">Email Nahfid directly</a></p>
+      </div>
+    </form>
+    <section class="sent" hidden>
+      <h2 tabindex="-1">Booking sent.</h2>
+      <p id="when"></p>
+      <p>Nahfid has your time and reason. Look out for a reply at <strong id="reply"></strong>.</p>
+      <a class="button primary" href="/">Back to portfolio</a>
+    </section>
+  </main>
+  <script src="assets/book.js"></script>
+</body>
+</html>

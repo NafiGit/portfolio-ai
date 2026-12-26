@@ -23,6 +23,10 @@
     {
       "source": "/bragsheet",
       "destination": "/bragsheet.html"
+    },
+    {
+      "source": "/book",
+      "destination": "/book.html"
     }
   ],
   "functions": {

@@ -6,3 +6,6 @@ node_modules/
 # stray agent-harness state — never commit
 .omx/
 .mcp.json
+assets/video/reel-*
+assets/blogllm/blog-*
+assets/blogllm/logo.png

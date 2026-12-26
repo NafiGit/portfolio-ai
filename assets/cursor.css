@@ -1,0 +1,17 @@
+/* Keep the browser in charge of the hotspot, selections, forms and video controls. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  :root {
+    --point:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='29' viewBox='0 0 27 29'%3E%3Cpath d='M3 2.5 23.5 15 14 17.2 9.3 26Z' stroke='%23272455' stroke-width='4' stroke-linejoin='round' fill='%235348e5'/%3E%3Cpath d='M3 2.5 23.5 15 14 17.2 9.3 26Z' stroke='white' stroke-width='2.25' stroke-linejoin='round' fill='%235348e5'/%3E%3C/svg%3E") 3 3,pointer;
+  }
+  a[href],button:enabled,summary,#gmat figcaption button,#gmat figure:has(button){cursor:var(--point)}
+  .cursor-action{
+    pointer-events:none;user-select:none;position:fixed;top:0;left:0;z-index:45;
+    font:800 13px/1.25 "Nunito Sans",sans-serif;letter-spacing:-.01em;
+    background:#171625;color:white;padding:7px 12px;border-radius:12px;
+    opacity:0;transition:opacity .13s;white-space:nowrap;
+  }
+  .cursor-action.on{opacity:1;will-change:transform}
+}
+@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce),(forced-colors:active){
+  .cursor-action{display:none}
+}

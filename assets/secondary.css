@@ -1,0 +1,147 @@
+/* The writing and career pages share the homepage's typography and navigation. */
+.nav-back { display: inline-flex; align-items: center; min-height: 35px; padding-inline: 12px }
+.nav-back:hover, .page-end a:hover { text-decoration: underline; text-underline-offset: 4px }
+.links [aria-current] { color: var(--accent) }
+.page-end, .page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  font-size: 15px;
+  font-weight: 750;
+}
+.page-end { padding: 24px 0 38px; border-top: 1px solid var(--line); color: var(--muted) }
+.page-end a:first-child { margin-right: auto }
+.page-end a, main a:not(.button, .entry, .post, [data-paper]), .journal summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+}
+main a:not(.button, .entry, .post, [data-paper]), .journal summary {
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 750;
+}
+main a:not(.button, .entry, .post, [data-paper]):hover, .journal summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+main ul { list-style: none }
+main p, .chapter li { color: var(--muted); line-height: 1.55; text-wrap: pretty }
+main h1 { font-size: clamp(41px, 5.8vw, 78px); letter-spacing: -.049em }
+main h2 { font-size: clamp(32px, 3.25vw, 44px) }
+main h3 { color: var(--ink); margin-bottom: 8px }
+main .button { width: fit-content; box-shadow: none; transition: none }
+main .button:hover { transform: none; background: var(--accent) }
+.entry { display: block }
+.entry :is(h2, h3), .pap-t, .post {
+  text-decoration: underline;
+  text-decoration-color: #9797ab;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .16em;
+  line-height: 1.22;
+}
+.entry:is(:hover,:focus-visible) :is(h2,h3), [data-paper]:is(:hover,:focus-visible) .pap-t,
+.post:is(:hover,:focus-visible) {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+.entry + a, .entry + .page-actions { margin-top: 6px }
+
+/* Career highlights */
+.highlights, .journal { --section-gap: clamp(40px, 5vw, 72px) }
+.highlights > h1 { margin-block: clamp(32px, 4vw, 56px) var(--section-gap) }
+.highlights > section { padding-bottom: var(--section-gap) }
+.highlights > section + section { border-top: 1px solid var(--line); padding-top: var(--section-gap) }
+.tenure-head, .tenure-work, .filter-story, #featured {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px clamp(32px, 5vw, 72px);
+}
+.tenure-head, .filter-story { align-items: center }
+.tenure-head h2 { font-size: clamp(30px, 3.5vw, 48px) }
+.tenure-head #tenure-title a {
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  gap: .14em;
+  vertical-align: bottom;
+  min-height: 0;
+}
+.tenure-head img { width: .85em; height: .85em; border-radius: 20% }
+.filter-story { margin-block: clamp(24px, 3vw, 38px); padding-block: clamp(22px, 3vw, 36px); border-block: 1px solid var(--line) }
+.filter-story p + p { margin-top: 10px }
+.filter-story .button { margin-top: 20px }
+.filter-story figcaption { font-size: 16px; font-weight: 750 }
+.filter-story dl > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  margin-top: 14px;
+}
+.filter-story dd { font-size: clamp(28px, 3vw, 40px); line-height: 1; font-weight: 850; letter-spacing: -.035em }
+.filter-story .track { grid-column: 1/-1; background: var(--line); height: 10px }
+.filter-story .track span { display: block; height: 100%; background: currentColor }
+.filter-story dl > div:last-child dd { color: var(--accent) }
+#featured .entry h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; min-height: 64px }
+.blogllm-icon { border-radius: 22% }
+.chapter, .journal {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: clamp(32px, 6vw, 90px);
+}
+.chapter > div:first-child p { margin-top: 14px }
+.chapter > div:first-child > a, .chapter > div:first-child .page-actions { margin-top: 10px }
+.chapter li + li { margin-top: 26px }
+.papers li + li { margin-top: 4px }
+.papers a { display: grid; gap: 6px; padding: 12px 0 }
+.papers li:first-child a { padding-top: 4px }
+.pap-t { color: var(--ink); font-size: clamp(18px, 1.55vw, 22px); font-weight: 750; letter-spacing: -.022em }
+.pap-t + span { font-size: 14px }
+
+/* Writing */
+.journal { padding-block: var(--section-gap); min-height: calc(100svh - 182px) }
+.journal h1 { font-size: clamp(44px, 5.3vw, 72px) }
+.lead { font-size: clamp(17px, 1.4vw, 20px); margin-block: 18px 22px }
+.journal .page-actions { display: grid; grid-template-columns: auto auto; justify-content: start }
+.journal .page-actions .button { grid-column: 1/-1; margin-bottom: 8px }
+#posts h2 { font-size: clamp(26px, 2.3vw, 34px); margin-bottom: 6px }
+#posts ol { list-style: none }
+#latest, .library { margin-top: clamp(30px, 3.5vw, 48px) }
+.library { display: grid; align-items: center; grid-template-columns: auto 1fr; gap: 16px }
+.library p { grid-column: 1/-1 }
+.post {
+  display: block;
+  padding-block: 18px;
+  font-size: clamp(20px, 1.7vw, 25px);
+  font-weight: 750;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#most-viewed li + li, .post + .post, #latest details { border-top: 1px solid var(--line) }
+.post time { display: inline-block; width: 100%; font-size: 14px; color: var(--muted); font-weight: 550; letter-spacing: normal; margin-bottom: 5px }
+.journal summary { margin-top: 6px }
+
+@media (min-width: 851px) and (min-height: 650px) {
+  .chapter > div:first-child, .journal-intro { position: sticky; top: 110px }
+  #most-viewed { scroll-margin-top: 22px }
+}
+@media (max-width: 850px) {
+  .journal, .chapter, .tenure-head { grid-template-columns: 1fr; gap: 24px; align-content: start }
+  .journal { row-gap: 48px }
+  .tenure-head { gap: 12px }
+  .page-end a:first-child { flex-basis: 100% }
+}
+@media (max-width: 680px) {
+  .nav-back { padding-inline: 8px; font-size: 12px }
+  .filter-story, #featured, .tenure-work { grid-template-columns: 1fr; gap: 26px }
+  .tenure-head h2 { font-size: clamp(24px, 7.6vw, 36px) }
+  .highlights h1 { font-size: clamp(30px, 8.9vw, 46px) }
+  .journal h1 { font-size: clamp(38px, 9vw, 50px) }
+  .page-actions, .page-end { gap: 2px 14px; font-size: 14px }
+  .page-end { padding: 20px 0 30px }
+  .journal .page-actions { gap: 4px 14px }
+}

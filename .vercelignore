@@ -3,3 +3,8 @@
 .git/
 node_modules/
 README.md
+VIDEO-PROMPTS.md
+tests/
+assets/video/reel-*
+assets/blogllm/blog-*
+assets/blogllm/logo.png
